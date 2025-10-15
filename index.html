@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Change Calculator</title>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f7f6;
+        }
+        .container {
+            padding: 30px 40px;
+            border-radius: 12px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            min-width: 300px;
+        }
+        input {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-right: 8px;
+        }
+        button {
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+        tfoot td {
+            font-weight: bold;
+        }
+    </style>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const ChangeCalculator = () => {
+            const [amount, setAmount] = useState('');
+            const [change, setChange] = useState(null);
+
+            const denominations = [2000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
+
+            const handleCalculate = () => {
+                let remainingAmount = parseInt(amount, 10);
+                if (isNaN(remainingAmount) || remainingAmount < 0) {
+                    setChange(null);
+                    return;
+                }
+
+                const result = {};
+                for (const denom of denominations) {
+                    if (remainingAmount >= denom) {
+                        const count = Math.floor(remainingAmount / denom);
+                        result[denom] = count;
+                        remainingAmount %= denom;
+                    }
+                }
+                setChange(result);
+            };
+            
+            // Calculate total notes and coins after 'change' is calculated
+            const totalNotesAndCoins = change 
+                ? Object.values(change).reduce((sum, count) => sum + count, 0)
+                : 0;
+
+            return (
+                <div className="container">
+                    <h1>Cash Change Calculator</h1>
+                    <p>Enter an amount to find the minimum number of notes and coins.</p>
+                    
+                    <input 
+                        type="number" 
+                        value={amount}
+                        onChange={e => setAmount(e.target.value)}
+                        placeholder="Enter amount in ₹" 
+                    />
+                    <button onClick={handleCalculate}>Calculate</button>
+
+                    <hr />
+
+                    {change && Object.keys(change).length > 0 && (
+                        <div>
+                            <h2>Results for ₹{amount}</h2>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Note/Coin</th>
+                                        <th>Quantity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {Object.entries(change).map(([denom, count]) => (
+                                        <tr key={denom}>
+                                            <td>₹{denom}</td>
+                                            <td>{count}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td><strong>Total Items</strong></td>
+                                        <td><strong>{totalNotesAndCoins}</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ChangeCalculator />);
+    </script>
+
+</body>
+</html>
